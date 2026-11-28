@@ -61,3 +61,23 @@
   independent verification before Sand sees it. NO submit without Sand's gas.
 - Kit-check (14/0) and seal need the coordinator's bundle (transcripts of
   this session + parent chain); not run from this writer session.
+
+## Output-path fix (coordinator verification, 2026-11-28)
+- Defect: `main.py` wrote entry.png next to itself
+  (`build(os.path.join(here, "entry.png"))`). The grader runs in a fresh
+  container with a read-only /bot and a writable /output, so that write
+  would crash and the entry would be rejected. The kit-check probe runs in
+  a writable tree, so it did not catch this.
+- Fix (surgical, 3 lines in the `__main__` block only): the output directory
+  now comes from the MAKEFUN_OUTPUT_DIR environment variable, defaulting to
+  /output, with `os.makedirs(out_dir, exist_ok=True)`, and entry.png is
+  written into that directory. The image/drawing code is untouched.
+- Proof: fresh clone of commit 9148890, run twice with MAKEFUN_OUTPUT_DIR
+  set to two fresh empty directories — both exited 0 and wrote entry.png
+  with sha256 980df2bfdbc0dcd293eef1f58f72fb0d9f95604747be0bc729fad6f411e0b8b0,
+  byte-identical to the committed entry.png. In run 2 the clone's entry.png
+  was deleted first and nothing reappeared next to main.py — the write goes
+  only to MAKEFUN_OUTPUT_DIR.
+- Committed entry.png unchanged (same sha256 as before the fix).
+- Commit 9148890d39f4e0bc8ec0b1cc08490b61f0e41ba8. NO submit — coordinator
+  rebuilds the bundle and re-runs kit-check.
