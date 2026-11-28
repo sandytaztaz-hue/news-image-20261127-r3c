@@ -51,6 +51,10 @@
   Friday 27 November 2026"
 - Sandbox proof: fresh clone of the committed tree, run twice; entry.png
   byte-identical both times (sha256 recorded below on proof).
+  Commit fdd73e569e158ba681c60929e68a88c678b88dbe. Proof runs 2026-11-28:
+  proof1 and proof2 clones both reproduced entry.png with sha256
+  980df2bfdbc0dcd293eef1f58f72fb0d9f95604747be0bc729fad6f411e0b8b0,
+  identical to the committed entry.png.
 
 ## Status
 - Image finished and verified by the writer. Presented to the coordinator for
