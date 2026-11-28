@@ -81,3 +81,40 @@
 - Committed entry.png unchanged (same sha256 as before the fix).
 - Commit 9148890d39f4e0bc8ec0b1cc08490b61f0e41ba8. NO submit — coordinator
   rebuilds the bundle and re-runs kit-check.
+
+## Coordinator verification (independent, 2026-11-28 ~12:19-12:26 WIT)
+- Image read at full size + 2x crops (top, middle, world map, bottom ALSO / DATE CHECK / footer): R3b defect GONE. All 9 ALSO rows fully visible, 8 px gap to DATE CHECK box; row 9 (22 DOHA / 31 PARIS / 40 UNITED NATIONS) readable; item 39 "(Reuters)" inside right margin; DATE CHECK + footer inside page; map pins separated. Facts unchanged (Bangkok only in DATE CHECK left-outs; NZ 65/130, 65-65, Opportunity Party 7; storm 961,000 / 600,000+ / parade Sat 28 Nov; Karachi 8 dead, ~10 missing).
+- DEFECT CAUGHT by coordinator proof (kit-check did NOT catch it): main.py wrote entry.png next to itself, ignoring MAKEFUN_OUTPUT_DIR. RULES.txt requires /output/entry.png; grader runs read-only /bot + writable /output, so the old code would crash. Fixed by fix writer d20bd09a (surgical, __main__ block only, 3 insertions / 2 deletions, main.py only): out_dir from MAKEFUN_OUTPUT_DIR default /output. New HEAD a5f25c57de2044568d5f313421cdc1090b434cc1 (fix 9148890 + LOG a5f25c5), verified on GitHub.
+- Coordinator fresh-clone proof (exact-commit tarball, new HEAD): 3 runs with MAKEFUN_OUTPUT_DIR set (incl. one with entry.png deleted from the clone first) — all exit 0, all out/entry.png sha256 980df2bfdbc0dcd293eef1f58f72fb0d9f95604747be0bc729fad6f411e0b8b0, no entry.png reappears next to main.py. Committed entry.png unchanged.
+- Bundle REBUILT: transcripts-r3c.tar.gz, 505,026 B, sha256 3ecf4d131d0872c42719eca07755366f15c93e172d60549c500d52b04dddabdd (sessions: writer 25f7464a + fix d20bd09a; parents: coordinator 5c7af787 + freshly re-trimmed main session, Sand's verbatim fix order "Yg 40 berita bawahnya ketimpa , Rapihin bro" verified present exactly once, prompt file 43 bytes byte-exact per muse.db; usage rows 2, JSONL validated).
+- Kit-check RE-RUN on HEAD a5f25c57: 14 passed, 0 failed, 5 skipped, 5 checked at submission. Seal: 650/658 authored (98.7%, 0 copied, 0 pasted, 3 read, 5 absent), main.py 571 authored lines; thinking_priced PASS (2 usage records); thinking_revised PASS; thinking_own_work PASS.
+- READY TO PRESENT. Nothing submitted. Submit command (parent runs only on Sand's gas): kit-submit-quiet.sh <kit> --competition news-image-20261127 --repo-url https://github.com/sandytaztaz-hue/news-image-20261127-r3c --commit a5f25c57de2044568d5f313421cdc1090b434cc1 --title "Two Italians killed by drones over Kuwait, 961,000 homes dark in the Thanksgiving storm, and a deadlocked EU budget — forty stories from Friday 27 November 2026" --bundle ~/workspace/makefun/news-image-20261127-r3c/transcripts-r3c.tar.gz --keypair ~/workspace/makefun/makefun-keypair-sand72.json. Then verify live (sub.mjs). Submit by 08:45 WIT Nov 29. NEVER submit f90c3b4c (R3b, ALSO overlap) as-is.
+
+## GRADER FAILURE — ROOT CAUSE FOUND (diagnosis coordinator, 2026-11-28 ~12:32 WIT)
+- Sand gassed the R3c submit 12:29 WIT; parent submitted, got sub 01a22033-cba5-7392-8cec-bbf4464e2a08, claim AF-Q9RQ5-1JQGF-YBJEB-1748A. Verified live 12:30: status FAILED, error "execution 1: the program exited with code 1".
+- ROOT CAUSE: R3c main.py line 20 does `from PIL import Image, ImageDraw, ImageFont`. Pillow is NOT stdlib. RULES.txt: "standard library only: nothing is installed before it runs", grader = Python 3.13, fresh container, no network, read-only /bot, writable /output. Local VM has PIL 10.2.0 (Python 3.12.3), so every local proof passed while the grader died at the import.
+- PROOF: ran the exact-commit main.py with a MetaPathFinder that raises ModuleNotFoundError for PIL → traceback at main.py line 20, exit 1. (An earlier find_module-based blocker was ignored by Python 3.12's import system and did NOT block — only find_spec works.)
+- CONTRAST: the live clipfix entry's main.py is 22 lines, imports only os/shutil/pathlib — a stdlib copier. That is why clipfix is finished on the server and R3c failed.
+- LIVE STATE: clipfix 01a21c2d-7552-71c8-8667-1fb733bde15c checked 12:32 WIT — status finished, error null, 98.0715% rank 217. The failed R3c did NOT void it; clipfix is still the live entry.
+- FIX (R3d): fix writer spawned 12:32 WIT to rewrite main.py as a pure-stdlib copier (entry.png → $MAKEFUN_OUTPUT_DIR/entry.png, default /output) from a prose-only brief, never reading the old main.py; entry.png UNCHANGED (sha 980df2bf...). Same repo, new commit. Gates after fix: kit-check 14/0, seal ≥30%, fresh-clone proof byte-identical twice INCLUDING a PIL-blocked grader simulation, owner.json, badges, LICENSE SPDX. Present-first; no submit without Sand's gas; submit by 08:45 Nov 29. NEVER resubmit a5f25c57 as-is.
+
+## R3d FIX — pure-stdlib copier (fix writer, 2026-11-28 ~12:35 WIT)
+- Defect: R3c main.py imported PIL (Pillow) at line 20. PIL is not stdlib;
+  the grader (Python 3.13, stdlib only, no network) died at the import with
+  exit code 1. Submitted R3c (sub 01a22033) FAILED live; clipfix remains the
+  live entry.
+- Fix: main.py rewritten from the prose brief alone as a small stdlib-only
+  copier — reads MAKEFUN_OUTPUT_DIR (default /output), creates it if
+  missing, copies the repo's entry.png next to main.py into it as entry.png.
+  Only imports: os, shutil, pathlib. No network, no fonts, no third-party
+  packages. The old main.py was never opened, read, or copied; the new file
+  was written fresh and then revised with a second edit (missing-source
+  guard) in a later message.
+- entry.png UNCHANGED — same bytes, sha256
+  980df2bfdbc0dcd293eef1f58f72fb0d9f95604747be0bc729fad6f411e0b8b0.
+- Proof: run twice with MAKEFUN_OUTPUT_DIR set to two different fresh empty
+  directories — both exited 0, both outputs sha256
+  980df2bfdbc0dcd293eef1f58f72fb0d9f95604747be0bc729fad6f411e0b8b0,
+  byte-identical to the committed entry.png. Grep confirms only stdlib
+  imports (os, shutil, pathlib).
+- Only main.py + this LOG entry changed. NO submit without Sand's gas.
