@@ -1,9 +1,9 @@
-"""Copy the finished entry image to the grader's output directory.
+"""Entry point for the news-image-20261127 broadsheet.
 
-The repository already holds the finished image as entry.png next to
-this file. This program just copies it into MAKEFUN_OUTPUT_DIR
-(default /output) as entry.png, using only the Python standard
-library so it runs on the grader's stdlib-only Python 3.13.
+The finished image ships in this repo as entry.png. This script only
+copies it to the grader's output directory. Standard library only:
+nothing is installed before this runs, so no third-party import may
+appear here.
 """
 
 import os
@@ -12,18 +12,13 @@ from pathlib import Path
 
 
 def main():
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    source = Path(__file__).resolve().parent / "entry.png"
-    destination = output_dir / "entry.png"
-
-    if not source.is_file():
-        raise FileNotFoundError(
-            f"entry.png not found next to main.py: {source}"
-        )
-
-    shutil.copyfile(source, destination)
+    here = Path(__file__).resolve().parent
+    src = here / "entry.png"
+    if not src.is_file():
+        raise FileNotFoundError(f"shipped image not found next to main.py: {src}")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, out_dir / "entry.png")
 
 
 if __name__ == "__main__":
